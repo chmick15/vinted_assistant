@@ -98,14 +98,14 @@
           </div>
           <p class="field-help">La première photo sera la couverture.</p>
           <div class="photo-actions">
-            <label class="button secondary">
-              Prendre une photo
-              <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
-            </label>
-            <label class="button ghost">
-              Choisir des photos
-              <input id="photoInput" type="file" accept="image/*" multiple hidden>
-            </label>
+            <div class="photo-input-group">
+              <label for="cameraInput">Prendre une photo</label>
+              <input id="cameraInput" class="file-input" type="file" accept="image/*" capture="environment">
+            </div>
+            <div class="photo-input-group">
+              <label for="photoInput">Choisir des photos</label>
+              <input id="photoInput" class="file-input" type="file" accept="image/*" multiple>
+            </div>
           </div>
           <div id="photoPreview" class="photo-preview"></div>
         </section>

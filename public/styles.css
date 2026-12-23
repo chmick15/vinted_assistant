@@ -548,11 +548,44 @@ dialog::backdrop {
 }
 
 .photo-actions {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   margin-bottom: 16px;
 }
 
-.photo-actions label {
+.photo-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.photo-input-group label {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.file-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.file-input::file-selector-button,
+.file-input::-webkit-file-upload-button {
+  margin-right: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -854,6 +887,10 @@ dialog::backdrop {
 
   .photo-preview {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .photo-actions {
+    grid-template-columns: 1fr;
   }
 
   .dialog-footer {

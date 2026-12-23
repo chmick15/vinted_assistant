@@ -54,7 +54,12 @@ test('sert lapplication et gère le cycle complet dun article', async () => {
   await withServer({}, async (base) => {
     const home = await fetch(`${base}/`);
     assert.equal(home.status, 200);
-    assert.match(await home.text(), /Vinted Assistant/);
+    const html = await home.text();
+    assert.match(html, /Vinted Assistant/);
+    assert.match(html, /id="cameraInput" class="file-input"/);
+    assert.match(html, /id="photoInput" class="file-input"/);
+    assert.doesNotMatch(html, /id="cameraInput"[^>]*hidden/);
+    assert.doesNotMatch(html, /id="photoInput"[^>]*hidden/);
 
     const health = await request(base, '/api/health');
     assert.equal(health.response.status, 200);
