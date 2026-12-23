@@ -1,0 +1,15 @@
+{
+  "name": "vinted-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application web pour préparer des articles à vendre sur Vinted depuis un téléphone ou un ordinateur.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
