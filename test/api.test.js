@@ -151,6 +151,22 @@ test('refuse les articles invalides', async () => {
   });
 });
 
+test('accepte les photos HEIC envoyées par iPhone', async () => {
+  await withServer({}, async (base) => {
+    const created = await request(base, '/api/items', jsonOptions('POST', {
+      title: 'Photo iPhone',
+      price: 10,
+      photos: [{ dataUrl: 'data:image/heic;base64,aGVpYw==' }]
+    }));
+    assert.equal(created.response.status, 201);
+    assert.match(created.body.photos[0].url, /\.heic$/);
+
+    const photo = await fetch(`${base}${created.body.photos[0].url}`);
+    assert.equal(photo.status, 200);
+    assert.equal(photo.headers.get('content-type'), 'image/heic');
+  });
+});
+
 test('protège les données avec le code daccès', async () => {
   await withServer({ accessCode: 'secret-test' }, async (base) => {
     const config = await request(base, '/api/config');

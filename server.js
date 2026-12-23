@@ -5,15 +5,18 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const MAX_BODY_BYTES = 25 * 1024 * 1024;
-const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+const MAX_BODY_BYTES = 50 * 1024 * 1024;
+const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
 const MAX_PHOTOS = 8;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const PHOTO_NAME_PATTERN = /^[0-9a-f-]+\.(jpg|png|webp)$/i;
+const PHOTO_NAME_PATTERN = /^[0-9a-f-]+\.(jpg|png|webp|heic|heif|avif)$/i;
 const MIME_EXTENSIONS = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
-  'image/webp': 'webp'
+  'image/webp': 'webp',
+  'image/heic': 'heic',
+  'image/heif': 'heif',
+  'image/avif': 'avif'
 };
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -24,7 +27,10 @@ const CONTENT_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp'
+  '.webp': 'image/webp',
+  '.heic': 'image/heic',
+  '.heif': 'image/heif',
+  '.avif': 'image/avif'
 };
 
 function httpError(status, message) {
@@ -93,7 +99,8 @@ async function sendFile(req, res, filePath, cacheControl = 'no-cache') {
   res.writeHead(200, {
     'Content-Type': contentTypeFor(filePath),
     'Content-Length': stat.size,
-    'Cache-Control': cacheControl
+    'Cache-Control': cacheControl,
+    'X-Content-Type-Options': 'nosniff'
   });
   res.end(req.method === 'HEAD' ? undefined : data);
 }
@@ -142,12 +149,12 @@ function createStore(dataDir) {
 
   async function savePhoto(itemId, dataUrl) {
     if (typeof dataUrl !== 'string') throw httpError(400, 'Photo invalide.');
-    const match = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/s.exec(dataUrl);
-    if (!match) throw httpError(400, 'Format de photo non pris en charge. Utilise JPEG, PNG ou WebP.');
+    const match = /^data:(image\/(?:jpeg|png|webp|heic|heif|avif));base64,(.+)$/s.exec(dataUrl);
+    if (!match) throw httpError(400, 'Format de photo non pris en charge. Utilise JPEG, PNG, WebP, HEIC ou AVIF.');
 
     const buffer = Buffer.from(match[2], 'base64');
     if (!buffer.length) throw httpError(400, 'Photo vide.');
-    if (buffer.length > MAX_PHOTO_BYTES) throw httpError(413, 'Une photo dépasse 8 Mo.');
+    if (buffer.length > MAX_PHOTO_BYTES) throw httpError(413, 'Une photo dépasse 12 Mo.');
 
     const id = crypto.randomUUID();
     const filename = `${id}.${MIME_EXTENSIONS[match[1]]}`;
@@ -407,7 +414,7 @@ function createApp(options = {}) {
         }
       }
 
-      const photoMatch = pathname.match(/^\/photos\/([0-9a-f-]+)\/([0-9a-f-]+\.(?:jpg|png|webp))$/i);
+      const photoMatch = pathname.match(/^\/photos\/([0-9a-f-]+)\/([0-9a-f-]+\.(?:jpg|png|webp|heic|heif|avif))$/i);
       if (photoMatch && (req.method === 'GET' || req.method === 'HEAD')) {
         const filePath = store.getPhotoPath(photoMatch[1], photoMatch[2]);
         return await sendFile(req, res, filePath, 'private, max-age=31536000, immutable');

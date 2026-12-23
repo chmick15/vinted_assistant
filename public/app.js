@@ -312,8 +312,27 @@ function loadImage(source) {
   });
 }
 
-async function resizeImage(file) {
-  const source = await readAsDataUrl(file);
+function mimeFromFile(file) {
+  if (file.type?.startsWith('image/')) return file.type;
+  const extension = file.name.split('.').pop()?.toLowerCase();
+  const mimeByExtension = {
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    heic: 'image/heic',
+    heif: 'image/heif',
+    avif: 'image/avif'
+  };
+  return mimeByExtension[extension] || file.type || '';
+}
+
+function withMime(dataUrl, mime) {
+  if (!mime) return dataUrl;
+  return dataUrl.replace(/^data:[^;]*/, `data:${mime}`);
+}
+
+async function resizeImage(source) {
   const image = await loadImage(source);
   const maxSize = 1600;
   const scale = Math.min(1, maxSize / Math.max(image.naturalWidth, image.naturalHeight));
@@ -327,6 +346,15 @@ async function resizeImage(file) {
   return canvas.toDataURL('image/jpeg', 0.82);
 }
 
+async function preparePhoto(file) {
+  const source = withMime(await readAsDataUrl(file), mimeFromFile(file));
+  try {
+    return await resizeImage(source);
+  } catch {
+    return source;
+  }
+}
+
 async function handleFiles(fileList) {
   const files = Array.from(fileList);
   if (!files.length) return;
@@ -338,13 +366,14 @@ async function handleFiles(fileList) {
 
   let failed = 0;
   for (const file of files) {
-    if (!file.type.startsWith('image/')) {
+    const supported = file.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(file.name);
+    if (!supported) {
       failed += 1;
       continue;
     }
 
     try {
-      const dataUrl = await resizeImage(file);
+      const dataUrl = await preparePhoto(file);
       state.photos.push({
         id: `local-${crypto.randomUUID()}`,
         dataUrl,
