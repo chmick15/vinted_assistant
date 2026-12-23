@@ -61,6 +61,9 @@ test('sert lapplication et gère le cycle complet dun article', async () => {
     assert.doesNotMatch(html, /id="cameraInput"[^>]*hidden/);
     assert.doesNotMatch(html, /id="photoInput"[^>]*hidden/);
 
+    const script = await (await fetch(`${base}/app.js`)).text();
+    assert.doesNotMatch(script, /crypto\.randomUUID/);
+
     const health = await request(base, '/api/health');
     assert.equal(health.response.status, 200);
     assert.deepEqual(health.body, { ok: true });

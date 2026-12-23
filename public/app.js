@@ -375,7 +375,7 @@ async function handleFiles(fileList) {
     try {
       const dataUrl = await preparePhoto(file);
       state.photos.push({
-        id: `local-${crypto.randomUUID()}`,
+        id: `local-${Date.now()}-${Math.random().toString(36).slice(2)}`,
         dataUrl,
         name: file.name
       });
