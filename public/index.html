@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#007782">
+  <title>Vinted Assistant</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Vinted Assistant, accueil">
+        <span class="brand-mark">V</span>
+        <span>Vinted Assistant</span>
+      </a>
+      <div class="header-actions">
+        <span class="sync-status" aria-live="polite">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="syncText">Connexion…</span>
+        </span>
+        <button id="logoutButton" class="button ghost small" type="button" hidden>Verrouiller</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Prépare tes ventes</p>
+        <h1>Tes articles, prêts pour Vinted.</h1>
+        <p class="hero-text">Photographie, catégorise et retrouve tes fiches sur tous tes appareils.</p>
+      </div>
+      <button id="newItemButton" class="button primary large" type="button">
+        <span aria-hidden="true">＋</span> Nouvel article
+      </button>
+    </section>
+
+    <section class="stats" aria-label="Statistiques">
+      <div class="stat-card">
+        <span class="stat-label">Articles</span>
+        <strong id="totalItems">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Prêts à publier</span>
+        <strong id="readyItems">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Valeur totale</span>
+        <strong id="totalValue">0 €</strong>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Recherche et filtres">
+      <div class="search-field">
+        <label for="search" class="sr-only">Rechercher</label>
+        <input id="search" type="search" placeholder="Rechercher un article, une marque…">
+      </div>
+      <select id="statusFilter" aria-label="Filtrer par statut">
+        <option value="all">Tous les statuts</option>
+        <option value="ready">Prêts à publier</option>
+        <option value="draft">Brouillons</option>
+      </select>
+      <select id="categoryFilter" aria-label="Filtrer par catégorie">
+        <option value="all">Toutes les catégories</option>
+      </select>
+      <div class="export-actions">
+        <a class="button secondary small" href="/api/export.csv" download>Exporter CSV</a>
+        <a class="button ghost small" href="/api/export.json" download>JSON</a>
+      </div>
+    </section>
+
+    <section id="itemsGrid" class="items-grid" aria-label="Articles"></section>
+    <div id="emptyState" class="empty-state" hidden>
+      <h2>Aucun article</h2>
+      <p id="emptyText">Commence par ajouter ton premier article.</p>
+      <button id="emptyNewButton" class="button primary" type="button">Ajouter un article</button>
+    </div>
+  </main>
+
+  <dialog id="editorDialog" aria-labelledby="editorTitle">
+    <form id="itemForm">
+      <header class="dialog-header">
+        <div>
+          <p class="eyebrow">Fiche article</p>
+          <h2 id="editorTitle">Nouvel article</h2>
+        </div>
+        <button id="closeEditorButton" class="button ghost icon" type="button" aria-label="Fermer">×</button>
+      </header>
+
+      <div class="dialog-body">
+        <section class="form-section">
+          <div class="section-heading">
+            <h3>Photos</h3>
+            <span id="photoCount">0 / 8</span>
+          </div>
+          <p class="field-help">La première photo sera la couverture.</p>
+          <div class="photo-actions">
+            <label class="button secondary">
+              Prendre une photo
+              <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+            </label>
+            <label class="button ghost">
+              Choisir des photos
+              <input id="photoInput" type="file" accept="image/*" multiple hidden>
+            </label>
+          </div>
+          <div id="photoPreview" class="photo-preview"></div>
+        </section>
+
+        <section class="form-section">
+          <h3>Informations</h3>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="title">Titre *</label>
+              <input id="title" name="title" required maxlength="120" placeholder="Ex. Sweat Nike taille L">
+            </div>
+            <div class="field">
+              <label for="category">Catégorie</label>
+              <select id="category" name="category">
+                <option value="">Choisir…</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="subcategory">Sous-catégorie</label>
+              <input id="subcategory" name="subcategory" maxlength="100" placeholder="Ex. Sweat à capuche">
+            </div>
+            <div class="field">
+              <label for="gender">Pour</label>
+              <select id="gender" name="gender">
+                <option value="">Non précisé</option>
+                <option value="femme">Femme</option>
+                <option value="homme">Homme</option>
+                <option value="enfant">Enfant</option>
+                <option value="mixte">Mixte</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="size">Taille</label>
+              <input id="size" name="size" list="sizeSuggestions" maxlength="40" placeholder="M, L, 42…">
+              <datalist id="sizeSuggestions">
+                <option value="XS"></option>
+                <option value="S"></option>
+                <option value="M"></option>
+                <option value="L"></option>
+                <option value="XL"></option>
+                <option value="XXL"></option>
+                <option value="36"></option>
+                <option value="38"></option>
+                <option value="40"></option>
+                <option value="42"></option>
+                <option value="44"></option>
+                <option value="46"></option>
+                <option value="Taille unique"></option>
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="brand">Marque</label>
+              <input id="brand" name="brand" maxlength="80" placeholder="Nike, Levi’s…">
+            </div>
+            <div class="field">
+              <label for="condition">État</label>
+              <select id="condition" name="condition">
+                <option value="">Non précisé</option>
+                <option value="Neuf avec étiquette">Neuf avec étiquette</option>
+                <option value="Neuf sans étiquette">Neuf sans étiquette</option>
+                <option value="Très bon état">Très bon état</option>
+                <option value="Bon état">Bon état</option>
+                <option value="Satisfaisant">Satisfaisant</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="colors">Couleurs</label>
+              <input id="colors" name="colors" maxlength="120" placeholder="Noir, blanc">
+            </div>
+            <div class="field">
+              <label for="pattern">Motif</label>
+              <input id="pattern" name="pattern" maxlength="80" placeholder="Uni, rayé…">
+            </div>
+            <div class="field">
+              <label for="material">Matière</label>
+              <input id="material" name="material" maxlength="120" placeholder="Coton, laine…">
+            </div>
+            <div class="field">
+              <label for="price">Prix (€) *</label>
+              <input id="price" name="price" type="number" min="0" step="0.01" required placeholder="0.00">
+            </div>
+            <label class="checkbox-field full">
+              <input id="ready" name="ready" type="checkbox">
+              <span>
+                <strong>Prêt à publier</strong>
+                <small>Retire le statut de brouillon</small>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-heading">
+            <h3>Annonce Vinted</h3>
+            <button id="generateButton" class="button ghost small" type="button">Générer titre + description</button>
+          </div>
+          <div class="field full">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="6" maxlength="5000" placeholder="Décris l’article, ses défauts…"></textarea>
+          </div>
+          <div class="field full">
+            <label for="notes">Notes internes</label>
+            <textarea id="notes" name="notes" rows="3" maxlength="2000" placeholder="Informations non visibles sur Vinted"></textarea>
+          </div>
+        </section>
+      </div>
+
+      <footer class="dialog-footer">
+        <button id="deleteItemButton" class="button danger ghost" type="button" hidden>Supprimer</button>
+        <span class="footer-spacer"></span>
+        <button id="cancelEditorButton" class="button ghost" type="button">Annuler</button>
+        <button id="saveItemButton" class="button primary" type="submit">Enregistrer</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="loginDialog" class="login-dialog" aria-labelledby="loginTitle">
+    <form id="loginForm">
+      <div class="login-content">
+        <span class="brand-mark">V</span>
+        <h2 id="loginTitle">Accès protégé</h2>
+        <p>Saisis le code d’accès configuré sur le serveur.</p>
+        <div class="field">
+          <label for="accessCode">Code d’accès</label>
+          <input id="accessCode" type="password" required autocomplete="current-password">
+        </div>
+        <p id="loginError" class="form-error" hidden></p>
+        <button id="loginButton" class="button primary full-width" type="submit">Se connecter</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
